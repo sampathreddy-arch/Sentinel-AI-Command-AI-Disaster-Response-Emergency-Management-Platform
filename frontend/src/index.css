@@ -1,0 +1,322 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ink-950: #06080c;
+  --color-ink-900: #0a0d13;
+  --color-ink-850: #0e121a;
+  --color-ink-800: #131924;
+  --color-ink-750: #18202d;
+  --color-ink-700: #1e2838;
+  --color-ink-600: #2a3648;
+  --color-ink-500: #3b4a61;
+
+  --color-mist-50: #f5f8fc;
+  --color-mist-100: #e9eef6;
+  --color-mist-200: #cfd8e6;
+  --color-mist-300: #aab7cb;
+  --color-mist-400: #8493aa;
+  --color-mist-500: #65758e;
+  --color-mist-600: #4a5870;
+
+  --color-ember-300: #ffc46b;
+  --color-ember-400: #ff9d3f;
+  --color-ember-500: #ff7a1a;
+  --color-ember-600: #ea5a05;
+  --color-crit-300: #ff9b9b;
+  --color-crit-400: #ff6b6b;
+  --color-crit-500: #f04343;
+  --color-ok-300: #6ee7b7;
+  --color-ok-400: #34d399;
+  --color-ok-500: #10b981;
+  --color-sky-glow: #38bdf8;
+
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-in: slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-radar: radar 2.8s ease-out infinite;
+  --animate-blink: blink 1.6s ease-in-out infinite;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes radar {
+  0% { transform: scale(0.55); opacity: 0.85; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-ink-950 text-mist-100 font-sans antialiased;
+    background-image:
+      radial-gradient(1100px 520px at 12% -8%, rgba(255, 122, 26, 0.10), transparent 60%),
+      radial-gradient(900px 600px at 100% 0%, rgba(56, 189, 248, 0.06), transparent 55%),
+      linear-gradient(180deg, #080b10 0%, #06080c 100%);
+    background-attachment: fixed;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2a3648 transparent;
+  }
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-thumb { background: #2a3648; border-radius: 99px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  ::selection { background: rgba(255, 122, 26, 0.35); }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid rgba(255, 154, 61, 0.7); outline-offset: 2px; }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-white/[0.06] bg-ink-850/90;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.035), 0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  }
+  .panel-hover {
+    @apply transition-colors duration-200 hover:border-white/[0.12];
+  }
+  .label {
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-mist-500;
+  }
+  .num {
+    @apply font-mono tabular-nums;
+  }
+  .btn,
+  .btn-primary,
+  .btn-outline,
+  .btn-ghost,
+  .btn-danger,
+  .btn-ok {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-semibold transition-all duration-150 disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap;
+  }
+  .btn-primary {
+    @apply text-ink-950;
+    background: linear-gradient(180deg, #ffb020 0%, #ff7a1a 100%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 8px 24px -10px rgba(255, 122, 26, 0.75);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+  .btn-outline {
+    @apply border border-white/10 bg-white/[0.03] text-mist-100 hover:border-white/20 hover:bg-white/[0.07];
+  }
+  .btn-ghost {
+    @apply text-mist-300 hover:bg-white/[0.06] hover:text-white;
+  }
+  .btn-danger {
+    @apply border border-crit-500/30 bg-crit-500/10 text-crit-300 hover:bg-crit-500/20;
+  }
+  .btn-ok {
+    @apply border border-ok-400/30 bg-ok-400/10 text-ok-300 hover:bg-ok-400/20;
+  }
+  .btn-sm {
+    @apply rounded-md px-2.5 py-1.5 text-xs gap-1.5;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-white/[0.07] bg-white/[0.035] px-2 py-0.5 text-[11px] font-medium text-mist-300;
+  }
+  .input,
+  .select {
+    @apply w-full rounded-lg border border-white/10 bg-ink-900/80 px-3 py-2 text-sm text-mist-100 placeholder:text-mist-600 transition-colors focus:border-ember-500/60 focus:outline-none focus:ring-2 focus:ring-ember-500/15;
+  }
+  .select {
+    @apply appearance-none pr-8;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238493aa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+  .divider {
+    @apply h-px w-full bg-white/[0.06];
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+}
+
+/* ---------------------------------------------------------------- Markdown */
+.md {
+  @apply text-[13px] leading-relaxed text-mist-200;
+}
+.md > * + * { margin-top: 0.65em; }
+.md h1, .md h2, .md h3 {
+  @apply font-semibold text-mist-50;
+}
+.md h1 { font-size: 1.1rem; }
+.md h2 { font-size: 1rem; margin-top: 1em; }
+.md h3 { font-size: 0.9rem; margin-top: 0.9em; letter-spacing: 0.01em; }
+.md strong { @apply font-semibold text-white; }
+.md ul { @apply list-disc pl-4 space-y-1; }
+.md ol { @apply list-decimal pl-4 space-y-1; }
+.md li::marker { color: #ff9d3f; }
+.md a { @apply text-ember-400 underline; }
+.md code {
+  @apply rounded bg-white/[0.07] px-1 py-0.5 font-mono text-[11.5px] text-ember-300;
+}
+.md table {
+  @apply w-full border-collapse overflow-hidden rounded-lg text-[12px];
+  display: block;
+  overflow-x: auto;
+}
+.md thead {
+  @apply bg-white/[0.05];
+}
+.md th {
+  @apply border-b border-white/10 px-2.5 py-1.5 text-left font-mono text-[10px] font-medium uppercase tracking-wider text-mist-400;
+}
+.md td {
+  @apply border-b border-white/[0.05] px-2.5 py-1.5 align-top text-mist-200;
+}
+.md blockquote {
+  @apply border-l-2 border-ember-500/60 pl-3 text-mist-300;
+}
+.md hr { @apply border-white/10; }
+
+/* ------------------------------------------------------------------ Leaflet */
+.leaflet-container {
+  background: #080b10;
+  font-family: "Manrope Variable", sans-serif;
+  outline: none;
+}
+/* OpenStreetMap's standard tiles need no API key; invert + hue-rotate turns them
+   into a dark operations basemap that matches the console palette. Markers and
+   vector overlays live in other Leaflet panes, so they keep their true colours. */
+.sentinel-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.78) contrast(1.05) saturate(0.72);
+}
+.leaflet-control-attribution {
+  background: rgba(8, 11, 16, 0.78) !important;
+  color: #5d6b82 !important;
+  font-size: 9px !important;
+  padding: 1px 6px !important;
+  border-top-left-radius: 6px;
+}
+.leaflet-control-attribution a { color: #93a1b8 !important; }
+.leaflet-bar {
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+}
+.leaflet-bar a {
+  background: #10151e !important;
+  color: #dbe3ef !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  width: 30px !important;
+  height: 30px !important;
+  line-height: 30px !important;
+  font-size: 16px !important;
+}
+.leaflet-bar a:hover { background: #1a2230 !important; }
+.leaflet-popup-content-wrapper {
+  background: #0f141d !important;
+  color: #e6ecf5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px !important;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.7) !important;
+}
+.leaflet-popup-tip { background: #0f141d !important; }
+.leaflet-popup-content { margin: 12px 14px !important; font-size: 12px; line-height: 1.5; }
+.leaflet-popup-close-button { color: #93a1b8 !important; font-size: 18px !important; top: 6px !important; right: 8px !important; }
+.leaflet-tooltip {
+  background: #0f141d !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #e6ecf5 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+  font-family: "Manrope Variable", sans-serif;
+  font-size: 11px;
+  padding: 6px 9px !important;
+}
+.leaflet-tooltip-top:before { border-top-color: rgba(255, 255, 255, 0.12) !important; }
+
+.sentinel-marker {
+  background: transparent !important;
+  border: none !important;
+}
+.marker-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  color: #06080c;
+}
+.marker-pin svg { width: 15px; height: 15px; stroke-width: 2.4; }
+.marker-label {
+  position: absolute;
+  left: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #f1f5fb;
+  background: rgba(8, 11, 16, 0.82);
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+.leaflet-marker-icon:has(.marker-label) { z-index: 500 !important; }
+
+.zone-ping {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  animation: radar 2.8s ease-out infinite;
+}
+
+/* range slider */
+input[type="range"].range-ember {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #34d399 0%, #ffc53d 45%, #ff7a1a 72%, #f04343 100%);
+  outline: none;
+}
+input[type="range"].range-ember::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #ff7a1a;
+  box-shadow: 0 0 0 5px rgba(255, 122, 26, 0.2), 0 4px 12px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+input[type="range"].range-ember::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #ff7a1a;
+  cursor: pointer;
+}
