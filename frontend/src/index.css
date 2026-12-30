@@ -204,6 +204,9 @@
 .sentinel-map .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.78) contrast(1.05) saturate(0.72);
 }
+.sentinel-mapbox .leaflet-tile-pane {
+  filter: none;
+}
 .leaflet-control-attribution {
   background: rgba(8, 11, 16, 0.78) !important;
   color: #5d6b82 !important;

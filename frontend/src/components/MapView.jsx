@@ -16,6 +16,14 @@ import { RISK_META, TIER_META, fmtInt, timeAgo, cx } from "../lib/format";
 import GoogleMapView from "./GoogleMapView";
 
 const GOOGLE_MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "").trim();
+const MAPBOX_TOKEN = (import.meta.env.VITE_MAPBOX_ACCESS_TOKEN || "").trim();
+
+const MAPBOX_STYLES = [
+  { id: "dark-v11", label: "Dark" },
+  { id: "streets-v12", label: "Map" },
+  { id: "satellite-streets-v12", label: "Sat" },
+  { id: "outdoors-v12", label: "Terrain" },
+];
 
 const CENTER = [19.068, 72.882];
 const RESOURCE_COLORS = { available: "#34d399", deployed: "#ff9d3f", maintenance: "#7b8aa2" };
@@ -85,6 +93,10 @@ function MapEffects({ route, focus, onReady }) {
 export default function MapView(props) {
   const [gmapsError, setGmapsError] = useState(null);
 
+  if (MAPBOX_TOKEN) {
+    return <LeafletMapView {...props} mapboxToken={MAPBOX_TOKEN} />;
+  }
+
   if (GOOGLE_MAPS_API_KEY && !gmapsError) {
     return (
       <GoogleMapView
@@ -111,7 +123,9 @@ function LeafletMapView({
   zoom = 11,
   center = CENTER,
   onReady = null,
+  mapboxToken = "",
 }) {
+  const [mapboxStyle, setMapboxStyle] = useState("dark-v11");
   const show = {
     zones: true,
     incidents: true,
@@ -141,19 +155,30 @@ function LeafletMapView({
         center={center}
         zoom={zoom}
         minZoom={9}
-        maxZoom={17}
+        maxZoom={18}
         zoomControl={false}
         attributionControl={false}
         scrollWheelZoom={!mini}
         dragging
-        className="sentinel-map h-full w-full"
+        className={cx("h-full w-full", mapboxToken ? "sentinel-mapbox" : "sentinel-map")}
         preferCanvas={false}
       >
-        <TileLayer
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          maxZoom={19}
-        />
+        {mapboxToken ? (
+          <TileLayer
+            key={mapboxStyle}
+            url={`https://api.mapbox.com/styles/v1/mapbox/${mapboxStyle}/tiles/{z}/{x}/{y}?access_token=${encodeURIComponent(mapboxToken)}`}
+            tileSize={512}
+            zoomOffset={-1}
+            attribution='&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            maxZoom={19}
+          />
+        ) : (
+          <TileLayer
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            maxZoom={19}
+          />
+        )}
         <AttributionControl prefix={false} position="bottomright" />
         {!mini ? <ZoomControl position="bottomright" /> : null}
         <MapEffects route={show.routes ? route : null} focus={focus} onReady={onReady} />
@@ -495,6 +520,24 @@ function LeafletMapView({
           />
         ) : null}
       </MapContainer>
+
+      {mapboxToken && !mini ? (
+        <div className="pointer-events-auto absolute bottom-3 right-12 z-[450] flex items-center gap-1 rounded-lg border border-white/10 bg-ink-950/90 p-1 backdrop-blur-md">
+          {MAPBOX_STYLES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setMapboxStyle(m.id)}
+              className={cx(
+                "rounded-md px-2 py-1 text-[10.5px] font-semibold transition-colors",
+                mapboxStyle === m.id ? "bg-ember-500 text-ink-950" : "text-mist-400 hover:bg-white/[0.06] hover:text-mist-100",
+              )}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {/* subtle vignette */}
       <div className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_80px_20px_rgba(6,8,12,0.55)]" />
