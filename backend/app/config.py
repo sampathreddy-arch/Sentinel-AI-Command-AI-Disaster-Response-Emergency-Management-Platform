@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -7,6 +8,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 ROOT_DIR = BACKEND_DIR.parent
+DEFAULT_DATABASE_PATH = (
+    "/tmp/sentinel.db" if os.environ.get("VERCEL") else str(BACKEND_DIR / "data" / "sentinel.db")
+)
 
 # Google Gemini exposes an OpenAI-compatible endpoint, so the existing
 # LangChain ChatOpenAI integration can talk to Gemini without extra packages.
@@ -18,7 +22,7 @@ DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 class Settings(BaseSettings):
     app_name: str = "Sentinel AI Command"
     app_version: str = "1.0.0"
-    database_path: str = str(BACKEND_DIR / "data" / "sentinel.db")
+    database_path: str = DEFAULT_DATABASE_PATH
     mongodb_uri: str | None = None
     mongodb_db: str = "sentinel_ai"
     mongodb_collection: str = "state_snapshot"
