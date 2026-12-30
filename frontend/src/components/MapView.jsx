@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AttributionControl,
   CircleMarker,
@@ -13,6 +13,9 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import { RISK_META, TIER_META, fmtInt, timeAgo, cx } from "../lib/format";
+import GoogleMapView from "./GoogleMapView";
+
+const GOOGLE_MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "").trim();
 
 const CENTER = [19.068, 72.882];
 const RESOURCE_COLORS = { available: "#34d399", deployed: "#ff9d3f", maintenance: "#7b8aa2" };
@@ -79,7 +82,23 @@ function MapEffects({ route, focus, onReady }) {
   return null;
 }
 
-export default function MapView({
+export default function MapView(props) {
+  const [gmapsError, setGmapsError] = useState(null);
+
+  if (GOOGLE_MAPS_API_KEY && !gmapsError) {
+    return (
+      <GoogleMapView
+        {...props}
+        apiKey={GOOGLE_MAPS_API_KEY}
+        onFallback={(reason) => setGmapsError(reason || "Google Maps unavailable")}
+      />
+    );
+  }
+
+  return <LeafletMapView {...props} />;
+}
+
+function LeafletMapView({
   state,
   mini = false,
   layers = {},

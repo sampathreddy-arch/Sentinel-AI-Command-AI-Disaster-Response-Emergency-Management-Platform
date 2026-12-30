@@ -292,6 +292,31 @@
   animation: radar 2.8s ease-out infinite;
 }
 
+/* ------------------------------------------------------------- Google Maps */
+.sentinel-gmap .gm-style-iw-c {
+  background: #0f141d !important;
+  color: #e6ecf5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.78) !important;
+  padding: 12px 14px !important;
+}
+.sentinel-gmap .gm-style-iw-d {
+  overflow: auto !important;
+  color: #e6ecf5 !important;
+}
+.sentinel-gmap .gm-style-iw-tc::after {
+  background: #0f141d !important;
+}
+.sentinel-gmap .gm-style-iw-chr {
+  position: absolute !important;
+  right: 4px !important;
+  top: 4px !important;
+}
+.sentinel-gmap .gm-ui-hover-effect > span {
+  background-color: #93a1b8 !important;
+}
+
 /* range slider */
 input[type="range"].range-ember {
   -webkit-appearance: none;
